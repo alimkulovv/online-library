@@ -6,11 +6,15 @@ import { useAdminBooksStore } from '../store/adminBooks'
 import { useAsync } from '../composables/useAsync'
 import AsyncState from '../components/AsyncState.vue'
 import { vFallbackImg } from '../directives/fallbackImg'
+import FavoriteButton from '../components/FavoriteButton.vue'
+import ReadingStatusSelect from '../components/ReadingStatusSelect.vue'
+import { useLibraryStore } from '../store/library'
 
 const route = useRoute()
 const router = useRouter()
 const booksStore = useBooksStore()
 const adminStore = useAdminBooksStore()
+const library = useLibraryStore()
 
 // Книги админа хранятся локально, остальные — грузим из Open Library
 async function loadBook(id) {
@@ -95,6 +99,11 @@ function goBack() {
                 </span>
               </a-descriptions-item>
             </a-descriptions>
+
+            <a-space wrap style="margin-top: 16px">
+              <FavoriteButton :book="book" />
+              <ReadingStatusSelect v-if="library.isFavorite(book.id)" :book-id="book.id" />
+            </a-space>
 
             <a-divider orientation="left">Описание</a-divider>
             <a-typography-paragraph

@@ -4,7 +4,7 @@ const routes = [
   { path: '/', name: 'home', component: () => import('../views/HomeView.vue') },
   { path: '/catalog', name: 'catalog', component: () => import('../views/CatalogView.vue') },
   { path: '/book/:id', name: 'book', component: () => import('../views/BookView.vue') },
-  { path: '/favorites', name: 'favorites', component: () => import('../views/FavoritesView.vue'), meta: { requiresAuth: true } },
+  { path: '/favorites', name: 'favorites', redirect: '/library' },
   { path: '/login', name: 'login', component: () => import('../views/LoginView.vue') },
   { path: '/register', name: 'register', component: () => import('../views/RegisterView.vue') },
   { path: '/admin', name: 'admin', component: () => import('../views/AdminView.vue'), meta: { requiresAuth: true, roles: ['admin'] } },

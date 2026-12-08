@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { vFallbackImg } from '../directives/fallbackImg'
+import FavoriteButton from './FavoriteButton.vue'
 
 const props = defineProps({
   book: { type: Object, required: true }
@@ -38,8 +39,10 @@ const authorsText = computed(() =>
       </a-card-meta>
 
       <!-- Слот для кнопок (например, «в избранное»). Клики внутри не открывают страницу книги -->
-      <div v-if="$slots.actions" class="book-card__actions" @click.prevent.stop>
-        <slot name="actions" :book="book" />
+      <div class="book-card__actions" @click.prevent.stop>
+        <slot name="actions" :book="book">
+          <FavoriteButton :book="book" />
+        </slot>
       </div>
     </a-card>
   </router-link>

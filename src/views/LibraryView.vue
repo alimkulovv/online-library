@@ -1,4 +1,19 @@
 
+<script setup>
+import { ref, computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useLibraryStore, STATUSES } from '../store/library'
+import ReadingStatusSelect from '../components/ReadingStatusSelect.vue'
+import { vFallbackImg } from '../directives/fallbackImg'
+
+const store = useLibraryStore()
+const { counts } = storeToRefs(store)
+const filter = ref('all')
+const visibleBooks = computed(() => store.books.filter((book) =>
+  filter.value === 'all' || book.status === filter.value
+))
+</script>
+
 <template>
   <h2>Моя библиотека</h2>
 
@@ -22,12 +37,14 @@
     <a-col v-for="book in visibleBooks" :key="book.id" :xs="24" :md="12" :xl="8">
       <a-card hoverable>
         <div class="row">
-          <img v-if="coverUrl(book)" :src="coverUrl(book)" :alt="book.title" class="cover" />
+          <img v-if="book.cover" v-fallback-img :src="book.cover" :alt="book.title" class="cover" />
           <div v-else class="cover placeholder">📖</div>
 
           <div class="info">
-            <h4 class="title">{{ book.title }}</h4>
-            <p class="author">{{ book.author }}</p>
+            <RouterLink :to="{ name: 'book', params: { id: book.id } }">
+              <h4 class="title">{{ book.title }}</h4>
+            </RouterLink>
+            <p class="author">{{ book.authors.join(', ') || 'Автор неизвестен' }}</p>
             <ReadingStatusSelect :book-id="book.id" />
             <a-popconfirm
               title="Убрать книгу из библиотеки?"

@@ -10,9 +10,24 @@ export const STATUSES = [
 
 const keyFor = (userId) => `library_${userId}`
 
+function normalizeBook(book) {
+  return {
+    id: book.id,
+    title: book.title,
+    authors: Array.isArray(book.authors) ? book.authors : (book.author ? [book.author] : []),
+    cover: book.cover || (book.coverId ? `https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg` : null),
+    year: book.year || null,
+    status: STATUSES.some((s) => s.value === book.status) ? book.status : 'want',
+    addedAt: book.addedAt || new Date().toISOString(),
+  }
+}
+
 function load(userId) {
   try {
-    return JSON.parse(localStorage.getItem(keyFor(userId)) || '[]')
+    const saved = JSON.parse(localStorage.getItem(keyFor(userId)) || '[]')
+    return Array.isArray(saved)
+      ? saved.filter((book) => book && typeof book.id === 'string').map(normalizeBook)
+      : []
   } catch (e) {
     return []
   }
@@ -25,7 +40,7 @@ export const useLibraryStore = defineStore('library', () => {
   
   watch(userId, (id) => {
     books.value = load(id)
-  })
+  }, { flush: 'sync' })
 
   watch(
     books,
@@ -36,7 +51,7 @@ export const useLibraryStore = defineStore('library', () => {
         
       }
     },
-    { deep: true },
+    { deep: true, flush: 'sync' },
   )
 
   const counts = computed(() => ({
@@ -51,14 +66,7 @@ export const useLibraryStore = defineStore('library', () => {
 
   function addBook(book, status = 'want') {
     if (isFavorite(book.id)) return
-    books.value.unshift({
-      id: book.id,
-      title: book.title,
-      author: book.author || 'Автор неизвестен',
-      coverId: book.coverId ?? null,
-      status,
-      addedAt: new Date().toISOString(),
-    })
+    books.value.unshift(normalizeBook({ ...book, status, addedAt: new Date().toISOString() }))
   }
 
   function removeBook(id) {
@@ -71,6 +79,7 @@ export const useLibraryStore = defineStore('library', () => {
   }
 
   function setStatus(id, status) {
+    if (!STATUSES.some((s) => s.value === status)) return
     const book = books.value.find((b) => b.id === id)
     if (book) book.status = status
   }

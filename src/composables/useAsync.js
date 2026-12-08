@@ -5,18 +5,22 @@ export function useAsync(fn, errorText = 'Не удалось загрузить
   const data = shallowRef(null)
   const loading = ref(false)
   const error = ref('')
+  let requestId = 0
 
   async function execute(...args) {
+    const current = ++requestId
     loading.value = true
     error.value = ''
 
     try {
-      data.value = await fn(...args)
+      const result = await fn(...args)
+      if (current === requestId) data.value = result
     } catch (e) {
+      if (current !== requestId) return
       data.value = null
       error.value = e.response?.status === 404 ? 'Ничего не найдено' : errorText
     } finally {
-      loading.value = false
+      if (current === requestId) loading.value = false
     }
   }
 

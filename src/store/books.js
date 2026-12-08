@@ -38,16 +38,18 @@ export const useBooksStore = defineStore('books', () => {
 
   async function fetchBooks(filters) {
     const key = JSON.stringify(filters)
+    controller?.abort()
+    controller = null
 
     if (searchCache.has(key)) {
       const cached = searchCache.get(key)
       books.value = cached.books
       total.value = cached.total
       error.value = ''
+      loading.value = false
       return
     }
 
-    controller?.abort()
     const current = new AbortController()
     controller = current
 
@@ -56,11 +58,12 @@ export const useBooksStore = defineStore('books', () => {
 
     try {
       const result = await searchBooks(filters, current.signal)
+      if (controller !== current) return
       books.value = result.books
       total.value = result.total
       searchCache.set(key, result)
     } catch (e) {
-      if (axios.isCancel(e)) return
+      if (controller !== current || axios.isCancel(e)) return
       books.value = []
       total.value = 0
       error.value = 'Не удалось загрузить каталог. Проверьте интернет и попробуйте ещё раз.'
