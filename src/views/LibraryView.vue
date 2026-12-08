@@ -1,30 +1,3 @@
-<script setup>
-import { ref, computed } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useLibraryStore, STATUSES } from '../store/library'
-import ReadingStatusSelect from '../components/ReadingStatusSelect.vue'
-
-const store = useLibraryStore()
-const { books, counts } = storeToRefs(store)
-
-const filter = ref('all')
-const visibleBooks = computed(() =>
-  filter.value === 'all' ? books.value : books.value.filter((b) => b.status === filter.value),
-)
-
-const coverUrl = (book) =>
-  book.coverId ? `https://covers.openlibrary.org/b/id/${book.coverId}-M.jpg` : null
-
-
-function addSample() {
-  store.addBook({
-    id: 'OL45883W' + Date.now(),
-    title: 'Тестовая книга',
-    author: 'Тестовый автор',
-    coverId: 8231856,
-  })
-}
-</script>
 
 <template>
   <h2>Моя библиотека</h2>
@@ -36,16 +9,13 @@ function addSample() {
     </a-radio-button>
   </a-radio-group>
 
-  <a-empty
+   <a-empty
     v-if="!visibleBooks.length"
     :description="counts.all ? 'Нет книг с таким статусом' : 'Библиотека пока пуста. Добавьте книги из каталога!'"
   >
     <RouterLink v-if="!counts.all" to="/catalog">
       <a-button type="primary">Перейти в каталог</a-button>
     </RouterLink>
-    <a-button v-if="!counts.all" style="margin-left: 8px" @click="addSample">
-      Тестовая книга (временно)
-    </a-button>
   </a-empty>
 
   <a-row v-else :gutter="[16, 16]">
