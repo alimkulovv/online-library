@@ -1,17 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import {
-  Row as ARow,
-  Col as ACol,
-  Card as ACard,
-  Empty as AEmpty,
-  Button as AButton,
-  Popconfirm as APopconfirm,
-  RadioGroup as ARadioGroup,
-  RadioButton as ARadioButton,
-} from 'ant-design-vue'
-import { useLibraryStore, STATUSES } from '../stores/library'
+import { useLibraryStore, STATUSES } from '../store/library'
 import ReadingStatusSelect from '../components/ReadingStatusSelect.vue'
 
 const store = useLibraryStore()
@@ -28,19 +18,19 @@ const coverUrl = (book) =>
 
 function addSample() {
   store.addBook({
-    id: '/works/OL45883W' + Date.now(),
-    title: 'Sample book',
-    author: 'Sample author',
+    id: 'OL45883W' + Date.now(),
+    title: 'Тестовая книга',
+    author: 'Тестовый автор',
     coverId: 8231856,
   })
 }
 </script>
 
 <template>
-  <h2>My library</h2>
+  <h2>Моя библиотека</h2>
 
-  <a-radio-group v-model:value="filter" button-style="solid" style="margin-bottom: 16px">
-    <a-radio-button value="all">All ({{ counts.all }})</a-radio-button>
+  <a-radio-group v-model:value="filter" button-style="solid" class="filters">
+    <a-radio-button value="all">Все ({{ counts.all }})</a-radio-button>
     <a-radio-button v-for="s in STATUSES" :key="s.value" :value="s.value">
       {{ s.label }} ({{ counts[s.value] }})
     </a-radio-button>
@@ -48,14 +38,19 @@ function addSample() {
 
   <a-empty
     v-if="!visibleBooks.length"
-    :description="counts.all ? 'No books with this status' : 'Your library is empty. Add books from the catalog!'"
+    :description="counts.all ? 'Нет книг с таким статусом' : 'Библиотека пока пуста. Добавьте книги из каталога!'"
   >
-    <a-button v-if="!counts.all" @click="addSample">Add sample book (temp)</a-button>
+    <RouterLink v-if="!counts.all" to="/catalog">
+      <a-button type="primary">Перейти в каталог</a-button>
+    </RouterLink>
+    <a-button v-if="!counts.all" style="margin-left: 8px" @click="addSample">
+      Тестовая книга (временно)
+    </a-button>
   </a-empty>
 
   <a-row v-else :gutter="[16, 16]">
-    <a-col v-for="book in visibleBooks" :key="book.id" :xs="24" :sm="12" :lg="8">
-      <a-card hoverable class="book">
+    <a-col v-for="book in visibleBooks" :key="book.id" :xs="24" :md="12" :xl="8">
+      <a-card hoverable>
         <div class="row">
           <img v-if="coverUrl(book)" :src="coverUrl(book)" :alt="book.title" class="cover" />
           <div v-else class="cover placeholder">📖</div>
@@ -65,12 +60,12 @@ function addSample() {
             <p class="author">{{ book.author }}</p>
             <ReadingStatusSelect :book-id="book.id" />
             <a-popconfirm
-              title="Remove from library?"
-              ok-text="Remove"
-              cancel-text="Cancel"
+              title="Убрать книгу из библиотеки?"
+              ok-text="Убрать"
+              cancel-text="Отмена"
               @confirm="store.removeBook(book.id)"
             >
-              <a-button type="link" danger style="padding: 0; margin-top: 8px">Remove</a-button>
+              <a-button type="link" danger style="padding: 0; margin-top: 8px">Убрать</a-button>
             </a-popconfirm>
           </div>
         </div>
@@ -80,6 +75,7 @@ function addSample() {
 </template>
 
 <style scoped>
+.filters { margin-bottom: 16px; display: flex; flex-wrap: wrap; }
 .row { display: flex; gap: 12px; }
 .cover { width: 80px; height: 120px; object-fit: cover; border-radius: 6px; background: #eee; flex-shrink: 0; }
 .placeholder { display: flex; align-items: center; justify-content: center; font-size: 32px; }

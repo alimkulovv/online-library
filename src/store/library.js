@@ -3,9 +3,9 @@ import { ref, computed, watch } from 'vue'
 import { useCurrentUserId } from '../composables/useCurrentUser'
 
 export const STATUSES = [
-  { value: 'want', label: 'Want to read', color: 'blue' },
-  { value: 'reading', label: 'Reading', color: 'orange' },
-  { value: 'finished', label: 'Finished', color: 'green' },
+  { value: 'want', label: 'Хочу прочитать', color: 'blue' },
+  { value: 'reading', label: 'Читаю', color: 'orange' },
+  { value: 'finished', label: 'Прочитано', color: 'green' },
 ]
 
 const keyFor = (userId) => `library_${userId}`
@@ -54,7 +54,7 @@ export const useLibraryStore = defineStore('library', () => {
     books.value.unshift({
       id: book.id,
       title: book.title,
-      author: book.author || 'Unknown author',
+      author: book.author || 'Автор неизвестен',
       coverId: book.coverId ?? null,
       status,
       addedAt: new Date().toISOString(),

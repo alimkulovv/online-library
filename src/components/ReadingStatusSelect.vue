@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { Select as ASelect } from 'ant-design-vue'
-import { useLibraryStore, STATUSES } from '../stores/library'
+import { useLibraryStore, STATUSES } from '../store/library'
 
 const props = defineProps({ bookId: { type: String, required: true } })
 

@@ -1,42 +1,32 @@
 <script setup>
-import { useAuthStore } from './store/auth'
+import AppHeader from './components/AppHeader.vue'
+import AppFooter from './components/AppFooter.vue'
 
-const auth = useAuthStore()
+const theme = {
+  token: {
+    colorPrimary: '#b45309',
+    borderRadius: 8,
+  },
+  components: {
+    Layout: { headerBg: '#3b2a20', footerBg: '#3b2a20', bodyBg: '#faf6f0' },
+    Menu: { darkItemBg: '#3b2a20', darkItemSelectedBg: '#b45309' },
+  },
+}
 </script>
 
 <template>
-  <a-layout>
-    <a-layout-header style="display: flex; align-items: center; justify-content: space-between;">
-      <router-link to="/" style="color: white; font-size: 20px;">
-        Online Library
-      </router-link>
-
-      <div style="display: flex; align-items: center; gap: 20px;">
-        <router-link to="/catalog">Каталог</router-link>
-
-        <template v-if="auth.isAuth">
-          <span style="color: white;">
-            {{ auth.user?.firstName || auth.user?.username }}!
-          </span>
-
-          <router-link v-if="auth.role === 'admin'" to="/admin">
-            Админка
-          </router-link>
-
-          <a-button @click="auth.logout()">
-            Выйти
-          </a-button>
-        </template>
-
-        <template v-else>
-          <router-link to="/login">Войти</router-link>
-          <router-link to="/register">Регистрация</router-link>
-        </template>
-      </div>
-    </a-layout-header>
-
-    <a-layout-content style="padding: 24px;">
-      <router-view />
-    </a-layout-content>
-  </a-layout>
+  <a-config-provider :theme="theme">
+    <a-layout class="app">
+      <AppHeader />
+      <a-layout-content class="content">
+        <router-view />
+      </a-layout-content>
+      <AppFooter />
+    </a-layout>
+  </a-config-provider>
 </template>
+
+<style>
+.app { min-height: 100vh; }
+.content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+</style>
